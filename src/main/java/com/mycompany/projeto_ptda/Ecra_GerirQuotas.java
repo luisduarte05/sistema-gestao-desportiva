@@ -1,0 +1,534 @@
+
+package com.mycompany.projeto_ptda;
+
+import com.mycompany.projeto_ptda.dao.QuotaDAO;
+import com.mycompany.projeto_ptda.Quota;
+import com.mycompany.projeto_ptda.Sessao;
+import com.mycompany.projeto_ptda.dao.SocioDAO;
+import com.mycompany.projeto_ptda.Socio;
+import java.util.List;
+import java.util.Date;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
+
+public class Ecra_GerirQuotas extends javax.swing.JFrame {
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger
+            .getLogger(Ecra_GerirQuotas.class.getName());
+
+    /**
+     * Creates new form Ecra_GerirQuotas
+     */
+    public Ecra_GerirQuotas() {
+        
+        initComponents();
+        this.setSize(800, 600);
+        this.setLocationRelativeTo(null); 
+        preencherCombosData();
+        
+        DefaultTableModel novoModelo = new DefaultTableModel(
+            new Object[][] {},
+            new String[] { "ID Quota", "Nº Sócio", "Nome", "Mês/Ano", "Valor (€)", "Estado", "Selecionar" }
+        ) {
+
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                if (columnIndex == 6) return Boolean.class;
+                return String.class;
+            }
+
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return column == 6;
+            }
+        };
+        
+        tabelaQuotas.setModel(novoModelo);
+        
+        tabelaQuotas.getColumnModel().getColumn(0).setPreferredWidth(50);
+        tabelaQuotas.getColumnModel().getColumn(6).setPreferredWidth(80);
+        
+        carregarSociosNaCombo();
+        if (Sessao.getUtilizadorAtual() == null) {
+            JOptionPane.showMessageDialog(this, "Erro: Tens de fazer Login primeiro!");
+            new Ecra_Login().setVisible(true);
+            this.dispose();
+            return;
+        }
+        // centrar o titulo no painel verde
+        jPanel1.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 0, 15));
+        DefaultTableModel modelo = (DefaultTableModel) tabelaQuotas.getModel();
+        modelo.setColumnIdentifiers(new String[] { "ID Quota", "Nº Sócio", "Nome", "Mês/Ano", "Valor (€)", "Estado", "Selecionar" });
+        
+        atualizarTabela();
+    }
+    private void carregarSociosNaCombo() {
+    cmbFiltrarSocio.removeAllItems();
+    cmbFiltrarSocio.addItem("Todos"); // Opção padrão
+
+    SocioDAO daoSocio = new SocioDAO();
+    List<Socio> listaSocios = daoSocio.listarTodos();
+
+    if (listaSocios != null) {
+        for (Socio s : listaSocios) {
+            cmbFiltrarSocio.addItem(s.getNome());
+        }
+    }
+    }
+    private void atualizarTabela() {
+        DefaultTableModel modelo = (DefaultTableModel) tabelaQuotas.getModel();
+        modelo.setRowCount(0); // Limpar tabela
+
+        QuotaDAO dao = new QuotaDAO();
+        List<Quota> lista = dao.listarTodos();
+
+        String filtroNome = (String) cmbFiltrarSocio.getSelectedItem();
+
+        if (lista != null) {
+            for (Quota q : lista) {
+                String nomeSocio = (q.getSocio() != null) ? q.getSocio().getNome() : "Desconhecido";
+                int numSocio = (q.getSocio() != null) ? q.getSocio().getNumeroSocio() : 0;
+
+                if (filtroNome != null && !filtroNome.equals("Todos") && !filtroNome.equals(nomeSocio)) {
+                    continue; // Pula para a próxima quota e ignora esta
+                }
+
+                String mesAno = "N/D";
+                if (q.getDataVencimento() != null) {
+                    java.text.SimpleDateFormat sdf = new java.text.SimpleDateFormat("MMM/yyyy");
+                    mesAno = sdf.format(q.getDataVencimento());
+                }
+
+                modelo.addRow(new Object[] {
+                    q.getIdQuota(),
+                    numSocio,
+                    nomeSocio,
+                    mesAno,
+                    q.getValor() + " €",
+                    q.getEstado(),
+                    false
+            });
+        }
+    }
+}
+    
+    private void preencherCombosData() {
+        // 1. Preencher Meses
+        cmbMes.removeAllItems();
+        String[] meses = {
+            "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+            "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+        };
+        for (String mes : meses) {
+            cmbMes.addItem(mes);
+        }
+
+        cmbAno.removeAllItems();
+        int anoAtual = java.util.Calendar.getInstance().get(java.util.Calendar.YEAR);
+        for (int i = 0; i <= 3; i++) {
+            cmbAno.addItem(String.valueOf(anoAtual + i));
+        }
+    
+        int mesAtual = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH);
+        cmbMes.setSelectedIndex(mesAtual);
+    }
+
+    /**
+     * This method is called from within the constructor to initialize the form.
+     * WARNING: Do NOT modify this code. The content of this method is always
+     * regenerated by the Form Editor.
+     */
+    @SuppressWarnings("unchecked")
+    // <editor-fold defaultstate="collapsed" desc="Generated
+    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
+    private void initComponents() {
+        java.awt.GridBagConstraints gridBagConstraints;
+
+        jScrollPane1 = new javax.swing.JScrollPane();
+        tabelaQuotas = new javax.swing.JTable();
+        btnVoltar = new javax.swing.JButton();
+        btnPagar = new javax.swing.JButton();
+        jPanel1 = new javax.swing.JPanel();
+        jLabel1 = new javax.swing.JLabel();
+        cmbFiltrarSocio = new javax.swing.JComboBox<>();
+        jLabel2 = new javax.swing.JLabel();
+        cmbMes = new javax.swing.JComboBox<>();
+        btnGerarMensal = new javax.swing.JButton();
+        cmbAno = new javax.swing.JComboBox<>();
+        jPanel5 = new javax.swing.JPanel();
+        jLabel13 = new javax.swing.JLabel();
+        jLabel12 = new javax.swing.JLabel();
+
+        setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        tabelaQuotas.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null},
+                {null, null, null, null, null, null}
+            },
+            new String [] {
+                "Nº Sócio", "Nome", "Mês/Ano", "Valor(€)", "Estado", "Selecionar"
+            }
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Object.class, java.lang.Boolean.class
+            };
+            boolean[] canEdit = new boolean [] {
+                false, false, false, false, false, true
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tabelaQuotas.setShowHorizontalLines(true);
+        tabelaQuotas.setShowVerticalLines(true);
+        jScrollPane1.setViewportView(tabelaQuotas);
+
+        btnVoltar.setBackground(new java.awt.Color(153, 0, 0));
+        btnVoltar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnVoltar.setForeground(new java.awt.Color(255, 255, 255));
+        btnVoltar.setText("Voltar");
+        btnVoltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnVoltarActionPerformed(evt);
+            }
+        });
+
+        btnPagar.setBackground(new java.awt.Color(0, 102, 51));
+        btnPagar.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        btnPagar.setForeground(new java.awt.Color(255, 255, 255));
+        btnPagar.setText("Registar Pagamento");
+        btnPagar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnPagarActionPerformed(evt);
+            }
+        });
+
+        jPanel1.setBackground(new java.awt.Color(0, 102, 51));
+
+        jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel1.setText("Lista de Quotas");
+
+        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
+        jPanel1.setLayout(jPanel1Layout);
+        jPanel1Layout.setHorizontalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addGap(148, 148, 148))
+        );
+        jPanel1Layout.setVerticalGroup(
+            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jLabel1)
+                .addContainerGap())
+        );
+
+        cmbFiltrarSocio.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        cmbFiltrarSocio.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbFiltrarSocio.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbFiltrarSocioActionPerformed(evt);
+            }
+        });
+
+        jLabel2.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        jLabel2.setText("Filtrar por sócio:");
+
+        cmbMes.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbMes.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbMesActionPerformed(evt);
+            }
+        });
+
+        btnGerarMensal.setText("Gerar Quotas");
+        btnGerarMensal.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGerarMensalActionPerformed(evt);
+            }
+        });
+
+        cmbAno.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
+        cmbAno.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbAnoActionPerformed(evt);
+            }
+        });
+
+        jPanel5.setBackground(new java.awt.Color(102, 102, 102));
+        jPanel5.setLayout(new java.awt.GridBagLayout());
+
+        jLabel13.setIcon(new javax.swing.ImageIcon(getClass().getResource("/com/mycompany/projeto_ptda/simboloPTDALOGIN.png"))); // NOI18N
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 1;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(18, 38, 62, 0);
+        jPanel5.add(jLabel13, gridBagConstraints);
+
+        jLabel12.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        jLabel12.setForeground(new java.awt.Color(255, 255, 255));
+        jLabel12.setText("Clube desportivo");
+        gridBagConstraints = new java.awt.GridBagConstraints();
+        gridBagConstraints.gridx = 0;
+        gridBagConstraints.gridy = 0;
+        gridBagConstraints.gridwidth = 2;
+        gridBagConstraints.anchor = java.awt.GridBagConstraints.NORTHWEST;
+        gridBagConstraints.insets = new java.awt.Insets(6, 6, 0, 6);
+        jPanel5.add(jLabel12, gridBagConstraints);
+
+        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(13, 13, 13)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 570, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(btnPagar, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, layout.createSequentialGroup()
+                                .addComponent(jLabel2)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(cmbFiltrarSocio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(cmbMes, javax.swing.GroupLayout.PREFERRED_SIZE, 122, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(cmbAno, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(btnGerarMensal)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnVoltar)))
+                .addContainerGap())
+        );
+        layout.setVerticalGroup(
+            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(btnPagar)
+                        .addGap(18, 18, 18)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(cmbFiltrarSocio, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(jLabel2))
+                        .addGap(18, 18, 18)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 314, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnGerarMensal)
+                            .addComponent(cmbAno, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(cmbMes, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(btnVoltar))
+                        .addGap(0, 0, Short.MAX_VALUE))
+                    .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap())
+        );
+
+        pack();
+    }// </editor-fold>//GEN-END:initComponents
+
+    private void cmbFiltrarSocioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbFiltrarSocioActionPerformed
+        atualizarTabela();
+    }//GEN-LAST:event_cmbFiltrarSocioActionPerformed
+
+    private void btnGerarMensalActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGerarMensalActionPerformed
+        int mesSelecionado = cmbMes.getSelectedIndex();
+        int anoSelecionado = Integer.parseInt(cmbAno.getSelectedItem().toString());
+    
+        // Validar se a data é passada
+        java.util.Calendar calAtual = java.util.Calendar.getInstance();
+        int mesAtual = calAtual.get(java.util.Calendar.MONTH);
+        int anoAtual = calAtual.get(java.util.Calendar.YEAR);
+    
+        if (anoSelecionado < anoAtual || (anoSelecionado == anoAtual && mesSelecionado < mesAtual)) {
+            JOptionPane.showMessageDialog(this, "Não podes gerar quotas para meses que já passaram!");
+            return;
+        }
+
+        SocioDAO sDao = new SocioDAO();
+        QuotaDAO qDao = new QuotaDAO();
+        List<Socio> todosSocios = sDao.listarTodos();
+        int criadas = 0;
+
+        for (Socio s : todosSocios) {
+            if (!qDao.jaExisteQuota(s, mesSelecionado, anoSelecionado)) {
+                Quota q = new Quota();
+                q.setSocio(s);
+                q.setValor(10.0); // Valor padrão
+                q.setEstado("EM_FALTA");
+            
+                java.util.Calendar venc = java.util.Calendar.getInstance();
+                venc.clear();
+                venc.set(java.util.Calendar.YEAR, anoSelecionado);
+                venc.set(java.util.Calendar.MONTH, mesSelecionado);
+                venc.set(java.util.Calendar.DAY_OF_MONTH, 1);
+                
+                q.setDataVencimento(venc.getTime());
+            
+                qDao.criar(q);
+                criadas++;
+            }
+        }
+
+        JOptionPane.showMessageDialog(this, "Processo concluído! Foram geradas " + criadas + " novas quotas.");
+        atualizarTabela();
+    }//GEN-LAST:event_btnGerarMensalActionPerformed
+    
+    private void cmbMesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbMesActionPerformed
+
+    }//GEN-LAST:event_cmbMesActionPerformed
+
+    private void cmbAnoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbAnoActionPerformed
+        
+    }//GEN-LAST:event_cmbAnoActionPerformed
+
+    private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnVoltarActionPerformed
+        // volta para o Menu do gestor
+        new DashboardGestorSocios().setVisible(true);
+        this.dispose();
+    }// GEN-LAST:event_btnVoltarActionPerformed
+    
+    
+
+    private void btnPagarActionPerformed(java.awt.event.ActionEvent evt) {// GEN-FIRST:event_btnPagarActionPerformed
+        DefaultTableModel modelo = (DefaultTableModel) tabelaQuotas.getModel();
+        QuotaDAO dao = new QuotaDAO();
+        int totalPagos = 0;
+        boolean houveErro = false;
+        boolean algumaSelecionada = false;
+        for (int i = 0; i < modelo.getRowCount(); i++) {
+            Boolean selecionado = (Boolean) modelo.getValueAt(i, 6); // Coluna 6 é a Checkbox
+            if (selecionado != null && selecionado) {
+                algumaSelecionada = true;
+                break;
+            }
+        }
+        
+        if (!algumaSelecionada) {
+            JOptionPane.showMessageDialog(this, "Selecione pelo menos uma quota nas caixas de seleção!");
+            return;
+        }
+        
+        int resposta = JOptionPane.showConfirmDialog(this, 
+            "Deseja registar o pagamento de todas as quotas selecionadas?", 
+            "Pagamento em Massa", JOptionPane.YES_NO_OPTION);
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            for (int i = 0; i < modelo.getRowCount(); i++) {
+                Boolean selecionado = (Boolean) modelo.getValueAt(i, 6);
+            
+                if (selecionado != null && selecionado) {
+                    int idQuota = (int) modelo.getValueAt(i, 0);
+                    String estadoAtual = (String) modelo.getValueAt(i, 5);
+
+                    // Só processa se não estiver paga
+                    if (!"PAGA".equalsIgnoreCase(estadoAtual)) {
+                        Quota q = dao.encontrarPorId(idQuota);
+                    
+                        if (q != null && q.registarPagamento(new Date())) {
+                            if (dao.atualizar(q)) {
+                                totalPagos++;
+                            } else {
+                                houveErro = true;
+                            }
+                        }
+                    }
+                }
+            }
+            // 3. Feedback final
+            if (totalPagos > 0) {
+                JOptionPane.showMessageDialog(this, totalPagos + " quota(s) paga(s) com sucesso!");
+            }
+            if (houveErro) {
+                JOptionPane.showMessageDialog(this, "Ocorreu um erro ao processar alguns pagamentos.");
+            }
+        
+            atualizarTabela(); // Recarrega os dados e limpa as checkboxes
+        }
+    }
+        
+       /*int linha = tabelaQuotas.getSelectedRow();
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma quota na tabela para pagar!");
+            return;
+        }
+
+        // Obter o ID da quota
+        int idQuota = (int) tabelaQuotas.getValueAt(linha, 0);
+        String estadoAtual = (String) tabelaQuotas.getValueAt(linha, 5); // Coluna 5 é o Estado
+
+        // Verificar se já está paga
+        if ("PAGA".equalsIgnoreCase(estadoAtual)) {
+            JOptionPane.showMessageDialog(this, "Esta quota já está paga!");
+            return;
+        }
+
+        // Confirmar pagamento
+        int resposta = JOptionPane.showConfirmDialog(this, "Confirmar pagamento desta quota?", "Pagamento",
+                JOptionPane.YES_NO_OPTION);
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            QuotaDAO dao = new QuotaDAO();
+            Quota q = dao.encontrarPorId(idQuota); // Método da GenericaDAO
+
+            if (q != null) {
+
+                if (q.registarPagamento(new Date())) {
+                    if (dao.atualizar(q)) {
+                        JOptionPane.showMessageDialog(this, "Pagamento registado com sucesso!");
+                        atualizarTabela(); // Atualiza a tabela para mostrar "PAGA"
+                    } else {
+                        JOptionPane.showMessageDialog(this, "Erro ao gravar na base de dados.");
+                    }
+                } else {
+                    JOptionPane.showMessageDialog(this, "Não foi possível pagar (Quota anulada?)");
+                }
+            }
+        }
+    }*/// GEN-LAST:event_btnPagarActionPerformed
+
+    /**
+     * @param args the command line arguments
+     */
+    public static void main(String args[]) {
+
+        java.awt.EventQueue.invokeLater(() -> new Ecra_GerirQuotas().setVisible(true));
+    }
+
+    // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnGerarMensal;
+    private javax.swing.JButton btnPagar;
+    private javax.swing.JButton btnVoltar;
+    private javax.swing.JComboBox<String> cmbAno;
+    private javax.swing.JComboBox<String> cmbFiltrarSocio;
+    private javax.swing.JComboBox<String> cmbMes;
+    private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel12;
+    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel2;
+    private javax.swing.JPanel jPanel1;
+    private javax.swing.JPanel jPanel5;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTable tabelaQuotas;
+    // End of variables declaration//GEN-END:variables
+}

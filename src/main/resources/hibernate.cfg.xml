@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC "-//Hibernate/Hibernate Configuration DTD 3.0//EN" "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+<hibernate-configuration>
+  <session-factory>
+    
+    <property name="connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+    <property name="connection.url">jdbc:mysql://estga-dev.ua.pt:3306/PTDA25_BD_03?useSSL=false&amp;serverTimezone=UTC&amp;allowPublicKeyRetrieval=true</property>
+    <property name="connection.username">PTDA25_03</property>
+    <property name="connection.password">Khdm%895x</property> 
+
+    <property name="dialect">org.hibernate.dialect.MySQLDialect</property>
+    <property name="show_sql">true</property>
+    <property name="hbm2ddl.auto">update</property>
+    <property name="hibernate.archive.autodetection">class, hbm</property> 
+
+    <mapping class="com.mycompany.projeto_ptda.Utilizador"/>
+    <mapping class="com.mycompany.projeto_ptda.Socio"/>
+    <mapping class="com.mycompany.projeto_ptda.Jogador"/>
+    <mapping class="com.mycompany.projeto_ptda.Jogo"/>
+    <mapping class="com.mycompany.projeto_ptda.Treinador"/>
+    <mapping class="com.mycompany.projeto_ptda.SuperAdmin"/>
+    <mapping class="com.mycompany.projeto_ptda.GestorDeEventos"/>
+    <mapping class="com.mycompany.projeto_ptda.GestorDeCampos"/>
+    <mapping class="com.mycompany.projeto_ptda.GestorDeSocios"/>
+    <mapping class="com.mycompany.projeto_ptda.GestorDeEquipas"/> <mapping class="com.mycompany.projeto_ptda.Escalao"/>
+    <mapping class="com.mycompany.projeto_ptda.Equipa"/>
+    <mapping class="com.mycompany.projeto_ptda.Campo"/>
+    <mapping class="com.mycompany.projeto_ptda.Disponibilidade"/>
+
+    <mapping class="com.mycompany.projeto_ptda.Marcacao"/>
+    <mapping class="com.mycompany.projeto_ptda.Treino"/>
+    <mapping class="com.mycompany.projeto_ptda.PresencaTreino"/> <mapping class="com.mycompany.projeto_ptda.Jogo"/>
+    <mapping class="com.mycompany.projeto_ptda.Convocatoria"/>
+
+    <mapping class="com.mycompany.projeto_ptda.EventoSocial"/>
+    <mapping class="com.mycompany.projeto_ptda.Noticia"/>
+    <mapping class="com.mycompany.projeto_ptda.Notificacao"/>
+    <mapping class="com.mycompany.projeto_ptda.Quota"/>
+    
+  </session-factory>
+</hibernate-configuration>
